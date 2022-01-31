@@ -33,9 +33,15 @@
 ## 6. Security Group
 ### 6.1 Create a Security Group
          Name: api-bootcamp-sg
+         VPC: bootcamp-heroes-vpc
          Inbound: 8443
          Source: 0.0.0.0/0
 
+### 6.1 Create a Security Group
+         Name: ssh-bootcamp-sg
+         VPC: bootcamp-heroes-vpc
+         Inbound: 22
+         Source: 0.0.0.0/0
 
 # How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part II
 
@@ -86,6 +92,117 @@
 }
 ~~~
 
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part III
+## 1. Create EC2 Instance
+### 1.1 Launch Instances:
+           Step 1. Amazon Linux 2 AMI (HVM) - Kernel 5.10, SSD Volume Type
+
+           Step 2. t2.medium
+
+           Step 3. Choose correct VPC   (bootcamp-vpc)
+                   Choose subnet bootcamp-a
+                   Assing Public IP (enable)
+                   IAM role: BootCamp-EC2-Role 
+                   Data:
+                         #!/bin/bash  
+                         sudo yum update
+                         sudo yum install -y ruby
+                         sudo yum install wget
+                         wget https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/install
+                         chmod +x ./install
+                         sudo ./install auto
+                         sudo service codedeploy-agent start 
+
+           Step 4. 
+
+           Step 5. Add Tag: bootcamp_codedeploy   
+                   Pay attention, this tag will be use by CodeDeploy.
+
+           Step 6. Select two security groups:
+                   api-bootcamp-sg
+	           api-bootcamp-sg
+           
+           Finish and choose a new ssh key pair if it doens not exist.
+                   Name: api-bootcamp
+           
+
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part IV
+
+## 1. Create CodeDeploy Service
+### 1.1 Create new Application
+                  Name: api-bootcamp
+                  Plataform: EC2/On-primeses
+
+### 1.2 Go to Deployment Groups -> Create Deployment Group
+                  Name: api-bootcamp-dg
+
+### 1.3 Service Role:
+                  Role: BootCamp-EC2-CodeDeploy
+                
+### 1.4 Deployment type: In-Place.
+
+### 1.5 Environment configuration:
+                  Select Amazon EC2 Instance
+                  Tag Group: bootcamp_codedeploy
+
+### 1.6 Deploy Settuings:
+        OneAtTime
+            
+### 1.7 LoadBalancer: None (for while)
+
+
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part V
+## 1. Testing Deploy Group
+### 1.1  Select de deploy group: api-bootcamp-dg,  Select "Create Deployment" button
+
+### 1.2 Deployment setting:
+             Revision Type: My applicatin is stored in Github
+             If you dont have GitHub Token, create one in GitHub
+             Paste token in GitHub token name
+             Select the repository: glaucotodesco/abutua-bch-backend
+             Select commit Id. Go to GitHub and get the last Commit Id
+
+### 1.3 Additional deployment behavior
+             Mark: overwrite the content
+
+### 1.4 Wait complete the deploy
+
+### 1.5 Get the public ip of EC2 and test: https://52.90.66.182:8443/actuator
+~~~
+{
+"_links": {
+"self": {
+"href": "https://52.90.66.182:8443/actuator",
+"templated": false
+},
+"health-path": {
+"href": "https://52.90.66.182:8443/actuator/health/{*path}",
+"templated": true
+},
+"health": {
+"href": "https://52.90.66.182:8443/actuator/health",
+"templated": false
+}
+}
+}
+~~~
+
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part VI
+
+## 1. Using GitHub Action 
+
+### 1.1 In the repository there are some files:
+              appspec.yml: used by code deploy to manage the deployment process
+              setup.sh   : will install docker and docker-compose
+              run.sh     : to docker-compose up   
+
+
+
+
+
+# References:
+ [Link 1](https://dev.to/ankushbehera/a-complete-guide-to-deploy-github-project-on-amazon-ec2-using-github-actions-and-aws-codedeploy-3f0b#create-iam-role)
+ [Link 2](https://www.youtube.com/watch?v=WMsADIgy4ms&list=PLOF5f9_x-OYUaqJar6EKRAonJNSHDFZUm&index=6)
 
         
 
