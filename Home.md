@@ -192,9 +192,31 @@
 ## 1. Using GitHub Action 
 
 ### 1.1 In the repository there are some files:
-              appspec.yml: used by code deploy to manage the deployment process
-              setup.sh   : will install docker and docker-compose
-              run.sh     : to docker-compose up   
+
+              Dockerfile                      : to dockerfile of application.
+              appspec.yml                     : used by code deploy to manage the deployment process.
+              setup.sh                        : will install docker and docker-compose.
+              run.sh                          : to docker-compose up.  
+              .github/workflows/main.yml      : the gitghub action project.
+
+### 1.2 Verify if in main.yml the:
+                    --deployment-group-name is correct: api-bootcamp-dg
+                    --application-name api-bootcamp 
+
+
+### 1.3 It is necessary create three Action SECRETS in GitHub, this will be use in main.yml
+        Go to the AWS IAM do create the keys:
+
+              AWS_ACCESS_KEY_ID = 
+              AWS_REGION = us-east-1
+              AWS_SECRET_ACCESS_KEY = 
+
+
+### 1.4 Test the GitHub Action
+
+
+
+
 
 
 
