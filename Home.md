@@ -37,9 +37,56 @@
          Source: 0.0.0.0/0
 
 
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part II
+
+## 1. Create Roles
+### 1.1 Create Role to CodeDeploy Access EC2
+         Create Role -> EC2 -> AmazonEC2RoleforAWSCodeDeploy -> -> Name: BootCamp-EC2-Role (Save)
+
+### 1.2 Create Role to CodeDeploy Access EC2
+         Create Role -> EC2 -> AmazonEC2FullAccess,
+                               AWSCodeDeployFullAccess,
+                               AdministratorAccess,
+                               AWSCodeDeployRole -> -> Name: BootCamp-EC2-CodeDeploy (Save)
+
+### 1.3 Edit the BootCamp-EC2-CodeDeploy Role, edit Trust relationships:
+
+~~~
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+       
+        "Service": [
+          "codedeploy.ap-southeast-2.amazonaws.com",
+          "codedeploy.eu-west-2.amazonaws.com",
+          "codedeploy.eu-west-1.amazonaws.com",
+          "codedeploy.ap-east-1.amazonaws.com",
+          "codedeploy.eu-central-1.amazonaws.com",
+          "codedeploy.us-west-1.amazonaws.com",
+          "codedeploy.ap-northeast-1.amazonaws.com",
+          "codedeploy.eu-west-3.amazonaws.com",
+          "codedeploy.us-east-1.amazonaws.com",
+          "codedeploy.ca-central-1.amazonaws.com",
+          "codedeploy.us-west-2.amazonaws.com",
+          "codedeploy.ap-south-1.amazonaws.com",
+          "codedeploy.us-east-2.amazonaws.com",
+          "codedeploy.sa-east-1.amazonaws.com",
+          "codedeploy.ap-northeast-2.amazonaws.com",
+          "codedeploy.ap-southeast-1.amazonaws.com"
+        ]
+       
+       
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+~~~
 
 
-
-
+        
 
 
