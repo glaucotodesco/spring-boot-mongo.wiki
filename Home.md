@@ -23,8 +23,8 @@
 ### 3.1 Attach new gateway to VPC
 
 ## 4. Go back to the VPC
-### 4.1 Actions Button -> Edit DNS hostnames -> Enable DNS hostnames (Save)
-### 4.1 Actions Button -> Edit DNS resolution -> Enable DNS hostnames (Save)
+        Actions Button -> Edit DNS hostnames -> Enable DNS hostnames (Save)
+        Actions Button -> Edit DNS resolution -> Enable DNS hostnames (Save)
 
 ## 5. Select Route Tables
 ### 5.1 Select Route Table of your VPC -> Edit Routes
