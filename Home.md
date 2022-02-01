@@ -112,6 +112,16 @@
                          chmod +x ./install
                          sudo ./install auto
                          sudo service codedeploy-agent start 
+                         sudo amazon-linux-extras install docker -y
+                         sudo curl -L "https://github.com/docker/compose/releases/download/1.27.4/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+                         chmod +x /usr/local/bin/docker-compose
+                         sudo service docker start
+                         sudo usermod -a -G docker ec2-user
+                         sudo chmod 666 /var/run/docker.sock
+                         sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
+                         sudo systemctl enable docker.service
+                         sudo systemctl enable containerd.service
+                         sudo service docker start
 
            Step 4. 
 
@@ -215,10 +225,140 @@
 ### 1.4 Test the GitHub Action
 
 
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part VII
+## 1. Create API certificate
+### 1.1 Go to de Certificate Manager
+### 1.2 Create a new certicate
+           Fully qualified domain name: api.bootcamp.abutua.com
+           Email validation: See admin@abutua.com to confirmn
+
+
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part VIII
+### 1.1 Create Target Group
+### 1.1 Basic configuration
+           Choose a target type: Instances
+           Target group name: api-bootcamp
+           VPC: bootcamp-vpc
+           HTTPS: 8443   (This is the port of SpringBoot Application)
+
+### 1.2 Health Check
+Health check path: /actuator
+
+### 1.3 Next
+
+### 1.4 Register targets:
+           The EC2 instance must be list.
+           Select this instance and click "Include as pending below"
+                   
+### 1.5 Create target Group
+
+
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part IX
+### 1.1 Create Load Balancing
+### 1.1 Basic configuration
+           Load balancer name: api-bootcamp-lb
+
+### 1.2 Networking mapping
+           VPC: bootcamp-vpc
+           Select all subnets
+
+### 1.3 Security Group
+           Create a new security group
+           Name: api-bootcamp-lb-sg
+           VPC: bootcamp-vpc
+           Inboud: HTTP and HTTPS, IPV4, ANY WHERE.
+
+### 1.4 Apply Security Group
+
+### 1.5 Listeners and routing
+           HTTP   80  - forward: api-bootcamp
+           HTTPS  443 - forward: api-bootcamp
+
+### 1.6 Secure listener settings Info
+           EBLSEcurityPolicy-2016-08
+           FROM ACM
+           Choose the certiificate: api.bootcamp.abutua.com
+
+### 1.7 Create Load Balancing:
+
+### 1.8 Wait until the provisition finish:
+
+            Get the loadbalancer url and test:
+            http://api-bootcamp-lb-1089415156.us-east-1.elb.amazonaws.com/actuator 
 
 
 
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part X
+## 1. DNS CNAME
+### 1.1 Go to Locaweb DNS, add new CNAME Entry:
+          api.bootcamp = api-bootcamp-lb-1089415156.us-east-1.elb.amazonaws.com
 
+### 1.2 Wait until DNS propagation finish and test:
+           https://api.bootcamp.abutua.com/actuator 
+
+
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part XI
+## 1. Create Image
+### 1.1 Go to the EC2 Instance
+### 1.2 Actions -> Image and templates -> Create Image
+             Image name: api-bootcamp
+             Create Image Button
+### 1.3 See Images -> AMIs
+
+
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part XII
+## 1. Lauch Templates (Create)
+### 1.1 Launch template name and description
+            Name: api-bootcamp
+            Select: Provide guidance to help me set up a template that I can use with EC2 Auto Scaling
+
+### 1.2 Application and OS Images (Amazon machine Image) - required
+            Select api-bootcamp image created
+
+### 1.3 Instance type:
+            t2.medium
+
+### 1.4 Key pair             
+            api-bootcamp
+
+### 1.5 Networking settings
+            Firewall security Group: ssh-bootcamp-sg and api-bootcamp-sg
+
+### 1.6 Resource tags
+            name = api-bootcamp-auto           
+
+### 1.7 Create Lauch Template
+
+
+# How to Deploy AWS EC2 - Load Balancing and Auto Scale - Part XIII
+## 1. AutoScaling
+### 1.1 Create launch configuration
+           Name: api-bootcamp
+
+### 1.2 Lauch template
+           Name: api-bootcamp             
+           Version: Latest
+
+### 1.3 Networking
+           VPC: bootcamp-vpc
+           AZ and subnets:  all
+
+### 1.4 Load Balancing
+        Attach to an existing, choose: api-bootcamp-lb
+
+### 1.5 Load BalancingHealth checks - optional
+        Select ELB
+
+### 1.6 Group size - optional
+        Capacity: 1, 1, 3
+
+### 1.7 Scaling policies - optional
+        Target tracking scaling policy
+        Target value: 75
+        Instances need: 400
+
+
+### 1.8 Create Auto Scaling Group
 
 
 
